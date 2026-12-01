@@ -645,19 +645,6 @@ table.rk tr.me td{background:#f6ecd4;font-weight:800;}
 @keyframes nwFall{0%{margin-top:0;opacity:0}12%{opacity:1}100%{margin-top:108vh;opacity:.55;transform:rotate(300deg)}}
 @media (max-width:900px){.dianPk{grid-template-columns:1fr;}.dianDivider{display:none;}
   .dianHalf.R{margin-top:14px;}}
-#gkGate{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#14100b}
-#gkGate.off{display:none}
-#gkBox{width:min(420px,86vw);text-align:center;padding:34px 30px;border:1.5px solid #c9a227;border-radius:14px;background:rgba(20,16,11,.92);box-shadow:0 0 40px rgba(201,162,39,.18)}
-#gkBox .gkT{font-family:'STKaiti','Kaiti SC',KaiTi,serif;font-size:clamp(14px,4.4vw,22px);letter-spacing:.08em;white-space:nowrap;color:#e8c96a;margin-bottom:6px}
-#gkBox .gkS{font-size:12.5px;color:#7d7062;margin-bottom:18px;line-height:1.7}
-#gkIn{width:100%;box-sizing:border-box;padding:11px 14px;font-size:16px;letter-spacing:.3em;text-align:center;color:#e8c96a;background:rgba(0,0,0,.35);border:1.5px solid #c9a227;border-radius:8px;outline:none}
-#gkIn:focus{border-color:#e8c96a}
-#gkIn.bad{border-color:#c0392b;animation:gkShake .38s}
-@keyframes gkShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-#gkGo{margin-top:14px;width:100%;padding:11px 0;font-size:15px;letter-spacing:.3em;font-weight:800;color:#14100b;background:linear-gradient(180deg,#e8c96a,#c9a227);border:none;border-radius:8px;cursor:pointer}
-#gkErr{height:18px;margin-top:10px;font-size:12px;color:#e07b52}
-#gkBack{margin-top:12px;background:none;border:1px solid rgba(201,162,39,.45);color:#7d7062;font-size:12px;letter-spacing:.22em;padding:6px 16px;border-radius:999px;cursor:pointer;transition:color .25s,border-color .25s}
-#gkBack:hover{color:#e8c96a;border-color:#e8c96a}
 </style>
 </head>
 <body>
@@ -3083,8 +3070,8 @@ function renderResult() {
      错口令仅抖动+红框+清空，绝不显示任何文案（何何老师定稿"没有任何文字提示"）
    · 两条进门路径（何何老师 2026-10-07 修正定稿）：
      ① 管理员金手指密钥 EGG_PWD='PFLS666'（源码常量可改）——教师通道，无条件进；
-     ② 通用前置条件（学生通道）：**梦魇难度的双人 PK 中，有玩家得分 ≥ 860**
-        （梦魇 PK 单人理论上限 980 = 12抢答×15 + 8描红×100，860 占 87.8% —— 强者可达的钩子）。
+     ② 通用前置条件（学生通道，2026-12-01 用户定稿）：**困难难度的双人 PK 中，有玩家得分 ≥ 226**
+        （困难 PK 单人理论上限 735 = 9抢答×15 + 6描红×100 —— 写楷高分+抢答参与即可达的钩子）。
         输入框留空直接按 ➜：达标即进、未达标抖动拒绝（窗口零提示，规则由老师课堂告知）
    · 勾选是**纯内存态**（EGG_SEL，不入 DB/localStorage）：页面关闭/刷新即失效，
      下次打开须重新满足金手指或前置条件（何何老师定稿：口令解锁不可持久）；
@@ -3093,14 +3080,14 @@ function renderResult() {
      勾选页/封面卡/榜单全部自动出现（一套注册表三处消费）
    ===================================================================== */
 const EGG_PWD = 'PFLS666';
-const EGG_GATE_SCORE = 860;   /* 通用前置条件：梦魇双人 PK 单人得分下限（含） */
+const EGG_GATE_SCORE = 226;   /* 通用前置条件（2026-12-01 用户定稿）：困难双人 PK 单人得分下限（含）——困难档单人上限 735=9抢答×15+6描红×100 */
 /* 前置条件达标旗标 = **纯会话内存态**（2026-10-11 何何老师复核定稿，与解锁同一生命周期）：
    原设计读持久化 DB.duo 历史——首个 860 之后每次重开都"已达标"，门等于永久打开，
    违背"解锁只走内存、关页即清、重开须重新赚或金手指"的本意（实测：923.7 后重开/换学号都直进）。
-   现改为：只有**本会话内实际完成的**梦魇双人 PK（endDuo 落榜时调 eggQualifyPk）才点亮旗标 */
+   现改为：只有**本会话内实际完成的**困难双人 PK（endDuo 落榜时调 eggQualifyPk）才点亮旗标 */
 let EGG_QUALIFIED = false;
 function eggQualifyPk(diff, lScore, rScore) {
-  if (diff === 'nightmare' && (lScore >= EGG_GATE_SCORE || rScore >= EGG_GATE_SCORE)) EGG_QUALIFIED = true;
+  if (diff === 'hard' && (lScore >= EGG_GATE_SCORE || rScore >= EGG_GATE_SCORE)) EGG_QUALIFIED = true;
   return EGG_QUALIFIED;
 }
 function eggGateQualified() { return EGG_QUALIFIED; }
@@ -4912,7 +4899,7 @@ function endDuo() {
     lastTs = [rL.rec.ts, rR.rec.ts];
     saveDB();
     PK.saved = true;
-    eggQualifyPk(PK.diff, PK.L.score, PK.R.score);   /* 彩蛋前置条件=本会话内实打的梦魇 PK ≥860（内存旗标，p5） */
+    eggQualifyPk(PK.diff, PK.L.score, PK.R.score);   /* 彩蛋前置条件=本会话内实打的困难 PK ≥226（内存旗标，p5） */
   }
   LAST_PK_REVIEW = {   /* V5.3 复盘内存态（真相仅属于行为层：换玩家/关窗即随会话失效，零清除逻辑） */
     diff: PK.diff, names: [PK.L.name, PK.R.name],
@@ -5424,29 +5411,6 @@ window.__DG = {
   diagnoseCards, DIAG_AMP, BEILIN_LOOK   /* V5 新题型白盒钩子（真机断言直读，不改行为） */
 };
 
-</script>
-<div id="gkGate"><div id="gkBox"><div class="gkT">颜筋柳骨训练营 · 楷法觉醒</div><div class="gkS">课堂教学专用 —— 请输入访问密钥</div><input id="gkIn" type="password" autocomplete="off" inputmode="text"><button id="gkGo">进 入</button><div id="gkErr"></div><button id="gkBack" type="button">‹ 返回导航页</button></div></div>
-<script>
-/* ===== 部署门禁逻辑（与甲骨小侦探 course-jiagu.html 同款，仅换标题与密钥）：密钥只活内存（ok 变量），零持久化；关页/刷新即重输 ===== */
-(function(){
-  var KEY='zyywz', ok=false;
-  function $(id){return document.getElementById(id)}
-  window.__gkState=function(){return {on:!ok, bad:$('gkIn').classList.contains('bad')};};
-  function tryIn(){
-    var v=($('gkIn').value||'');
-    if(v===KEY){ ok=true; $('gkGate').classList.add('off'); $('gkIn').value=''; $('gkErr').textContent=''; }
-    else{ $('gkIn').classList.add('bad'); $('gkErr').textContent='密钥不对，请重试';
-      setTimeout(function(){ $('gkIn').classList.remove('bad'); },450); }
-  }
-  function arm(){
-    $('gkGo').onclick=tryIn;
-    $('gkIn').addEventListener('keydown',function(e){ if(e.key==='Enter') tryIn(); });
-    $('gkIn').focus();
-    var back=$('gkBack');
-    if(back) back.onclick=function(){ location.href='index.html'; };
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',arm); else arm();
-})();
 </script>
 </body>
 </html>
